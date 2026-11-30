@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- Tarifs : fichier unique partagé par tous les simulateurs (dépôt notices-et-simulateurs/tarifs) -->
 <script src="https://pragaassurances.github.io/notices-et-simulateurs/tarifs/tarifs-praga.js"></script>
-<title>Fiche de liquidation — Réversion</title>
+<title>Fiche de liquidation · Réversion</title>
 <style>
   :root{
     --blue:#233C7D; --blue-dark:#1A2D60; --blue-mid:#2E4E9F;
@@ -221,9 +221,9 @@
 
 <div class="masthead">
   <div class="wrap" style="padding:0;">
-    <div class="eyebrow">Usage interne — Service Gestion</div>
-    <h1>Fiche de liquidation — Réversion</h1>
-    <div class="sub">Référentiel <span class="refAnnee">—</span> — PASS <span class="refAnnee">—</span> · Saisissez le dossier ci-dessous, les statuts, périodes et cotisations se calculent automatiquement.</div>
+    <div class="eyebrow">Usage interne · Service Gestion</div>
+    <h1>Fiche de liquidation · Réversion</h1>
+    <div class="sub">Référentiel <span class="refAnnee">—</span> · PASS <span class="refAnnee">—</span> · Saisissez le dossier ci-dessous, les statuts, périodes et cotisations se calculent automatiquement.</div>
   </div>
 </div>
 
@@ -313,7 +313,7 @@
     <div class="row">
       <div class="label">Référence dossier interne</div>
       <div><input type="text" id="refDossier" placeholder="ex. 59015" autocomplete="off"></div>
-      <div class="hint">Zone libre — numéro de dossier.</div>
+      <div class="hint">Zone libre : numéro de dossier.</div>
     </div>
   </div>
 
@@ -369,7 +369,7 @@
 
   <!-- SECTION 4 -->
   <div class="section alt-border">
-    <div class="toggle-bar" id="baremeToggle">▸ 4 — Barèmes réglementaires applicables (référentiel —) — cliquer pour modifier</div>
+    <div class="toggle-bar" id="baremeToggle">▸ 4 · Barèmes réglementaires applicables (référentiel …) : cliquer pour modifier</div>
     <div class="bareme-body" id="baremeBody">
       <div class="row">
         <div class="label">Taux de réversion légal (conjoint)</div>
@@ -420,7 +420,7 @@
     <div class="child-block">
       <div class="child-block-head">Cotisation Rente de conjoint survivant</div>
       <div class="row">
-        <div class="label">Cotisation PRAGA (RCS conjoint) — annuelle</div>
+        <div class="label">Cotisation PRAGA (RCS conjoint), annuelle</div>
         <div class="computed amount" id="precompteRCS">—</div>
         <div>
           <div class="hint">RCO brute × taux de cotisation RCS.</div>
@@ -428,7 +428,7 @@
         </div>
       </div>
       <div class="row">
-        <div class="label">Cotisation PRAGA (RCS conjoint) — proratisée 1ère année civile</div>
+        <div class="label">Cotisation PRAGA (RCS conjoint), proratisée 1ère année civile</div>
         <div class="computed amount" id="precompteRCSProrata">—</div>
         <div>
           <div class="hint">Cotisation annuelle proratisée du début de la RCS au 31/12 (ou fin de RCS si antérieure), au nombre de jours réel de l'année.</div>
@@ -470,7 +470,7 @@
   </button>
 </div>
 
-<div class="footer-note">Fiche de liquidation — usage interne. Vérifier toute alerte d'éligibilité avant liquidation définitive.</div>
+<div class="footer-note">Fiche de liquidation, usage interne. Vérifier toute alerte d'éligibilité avant liquidation définitive.</div>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -499,7 +499,7 @@ let REF_ANNEE = null;
   $('pass').value          = r.pass;
   $('tauxRE').value        = f.tauxRE;
   document.querySelectorAll('.refAnnee').forEach(el => el.textContent = REF_ANNEE);
-  $('baremeToggle').textContent = `▸ 4 — Barèmes réglementaires applicables (référentiel ${REF_ANNEE}) — cliquer pour modifier`;
+  $('baremeToggle').textContent = `▸ 4 · Barèmes réglementaires applicables (référentiel ${REF_ANNEE}) : cliquer pour modifier`;
   if (REF_ANNEE !== annee) {
     alerte.hidden = false;
     alerte.textContent = `Le référentiel ${annee} n'est pas encore renseigné : les valeurs ${REF_ANNEE} sont utilisées. Vérifiez le PASS et la valeur du point en section 4.`;
@@ -510,7 +510,7 @@ document.getElementById('baremeToggle').addEventListener('click', () => {
   const body = $('baremeBody');
   const open = body.classList.toggle('open');
   $('baremeToggle').textContent =
-    (open ? '▾' : '▸') + ` 4 — Barèmes réglementaires applicables (référentiel ${REF_ANNEE || '—'}) — cliquer pour modifier`;
+    (open ? '▾' : '▸') + ` 4 · Barèmes réglementaires applicables (référentiel ${REF_ANNEE || '…'}) : cliquer pour modifier`;
 });
 
 function parseDate(str){
@@ -569,7 +569,7 @@ function renderEnfantsSaisie(){
     block.innerHTML = `
       <div class="child-block-head">
         Enfant à charge ${n > 1 ? i : ''}
-        <span class="child-block-sub"> — À remplir si RED</span>
+        <span class="child-block-sub"> (à remplir si RED)</span>
       </div>
       <div class="row compact">
         <div class="label">Date de naissance</div>
@@ -706,7 +706,7 @@ function calculate(){
     const perBlock = document.createElement('div');
     perBlock.className = 'child-block';
     perBlock.innerHTML = `
-      <div class="child-block-head">Rente Éducation${suffixe ? ' — Enfant' + suffixe : ''}</div>
+      <div class="child-block-head">Rente Éducation${suffixe ? ' · Enfant' + suffixe : ''}</div>
       <div class="row">
         <div class="label">Début du contrat santé RED</div>
         <div class="computed">${fmt(debutRE)}</div>
@@ -727,14 +727,14 @@ function calculate(){
     const liqBlock = document.createElement('div');
     liqBlock.className = 'child-block';
     liqBlock.innerHTML = `
-      <div class="child-block-head">Cotisation Rente Éducation${suffixe ? ' — Enfant' + suffixe : ''}</div>
+      <div class="child-block-head">Cotisation Rente Éducation${suffixe ? ' · Enfant' + suffixe : ''}</div>
       <div class="row">
-        <div class="label">Cotisation PRAGA (Rente Éducation) — annuelle</div>
+        <div class="label">Cotisation PRAGA (Rente Éducation), annuelle</div>
         <div class="computed amount">${fmtEUR(cotisAnnuelle)}</div>
         <div class="hint">Si éligible = PASS année en cours × taux RE, sinon 0 €.</div>
       </div>
       <div class="row">
-        <div class="label">Cotisation PRAGA (Rente Éducation) — proratisée 1ère année civile</div>
+        <div class="label">Cotisation PRAGA (Rente Éducation), proratisée 1ère année civile</div>
         <div class="computed amount">${fmtEUR(cotisProrata)}</div>
         <div class="hint">Proratisée du début de la Rente Éducation au 31/12 (ou fin de rente si antérieure).</div>
       </div>`;
@@ -780,8 +780,8 @@ function updateParcours(){
   $('parcoursFiche').hidden     = statut === null;
   $('statutPlaceholder').hidden = statut !== null;
   $('actionsBar').hidden        = statut === null;
-  $('statutLibelle').textContent = statut === 'actif' ? '— Assuré actif'
-                                 : statut === 'retraite' ? '— Assuré retraité' : '';
+  $('statutLibelle').textContent = statut === 'actif' ? '· Assuré actif'
+                                 : statut === 'retraite' ? '· Assuré retraité' : '';
   calculate();
 }
 // Statut courant, utilisé pour les règles de dates propres à chaque parcours (section 3)
