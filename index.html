@@ -6,6 +6,8 @@
 <style>@font-face{font-family:'Raleway';font-style:normal;font-weight:100 900;font-display:swap;src:url("https://pragaassurances.github.io/notices-et-simulateurs/fonts/raleway-latin-wght-normal.woff2") format("woff2");}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
+<!-- Tarifs : fichier unique partagé par tous les simulateurs (dépôt notices-et-simulateurs/tarifs) -->
+<script src="https://pragaassurances.github.io/notices-et-simulateurs/tarifs/tarifs-praga.js"></script>
 <title>Fiche de liquidation — Réversion</title>
 <style>
   :root{
@@ -212,6 +214,7 @@
     .synth-detail{ text-align:left; }
     .statut-choice{ grid-template-columns:1fr; }
   }
+  .ref-alerte{ margin:0 0 14px; padding:10px 14px; border-radius:10px; background:var(--alert-bg); color:var(--alert); font-weight:600; font-size:0.9rem; line-height:1.5; }
 </style>
 </head>
 <body>
@@ -220,11 +223,12 @@
   <div class="wrap" style="padding:0;">
     <div class="eyebrow">Usage interne — Service Gestion</div>
     <h1>Fiche de liquidation — Réversion</h1>
-    <div class="sub">Référentiel 2026 — PASS 2026 · Saisissez le dossier ci-dessous, les statuts, périodes et cotisations se calculent automatiquement.</div>
+    <div class="sub">Référentiel <span class="refAnnee">—</span> — PASS <span class="refAnnee">—</span> · Saisissez le dossier ci-dessous, les statuts, périodes et cotisations se calculent automatiquement.</div>
   </div>
 </div>
 
 <div class="wrap">
+  <div id="refAlerte" class="ref-alerte" hidden></div>
 
   <!-- SECTION 0 : STATUT DE L'ASSURÉ DÉCÉDÉ -->
   <div class="section alt-border">
@@ -365,31 +369,31 @@
 
   <!-- SECTION 4 -->
   <div class="section alt-border">
-    <div class="toggle-bar" id="baremeToggle">▸ 4 — Barèmes réglementaires applicables (référentiel 2026) — cliquer pour modifier</div>
+    <div class="toggle-bar" id="baremeToggle">▸ 4 — Barèmes réglementaires applicables (référentiel —) — cliquer pour modifier</div>
     <div class="bareme-body" id="baremeBody">
       <div class="row">
         <div class="label">Taux de réversion légal (conjoint)</div>
-        <div><input type="number" id="tauxReversion" step="0.01" value="66"> %</div>
+        <div><input type="number" id="tauxReversion" step="0.01" value=""> %</div>
         <div class="hint">Taux applicable aux points RCO.</div>
       </div>
       <div class="row">
-        <div class="label">Valeur du point RCO 2026</div>
-        <div><input type="number" id="valeurPoint" step="0.0001" value="0.4123"> €</div>
-        <div class="hint">Valeur officielle du point pour l'exercice 2026.</div>
+        <div class="label">Valeur du point RCO <span class="refAnnee">—</span></div>
+        <div><input type="number" id="valeurPoint" step="0.0001" value=""> €</div>
+        <div class="hint">Valeur officielle du point pour l'exercice <span class="refAnnee">—</span>.</div>
       </div>
       <div class="row">
         <div class="label">Taux de cotisation PRAGA (RCS conjoint)</div>
-        <div><input type="number" id="tauxRCS" step="0.01" value="4.80"> %</div>
+        <div><input type="number" id="tauxRCS" step="0.01" value=""> %</div>
         <div class="hint">Prélevé sur la RCO brute.</div>
       </div>
       <div class="row">
-        <div class="label">PASS année en cours (2026)</div>
-        <div><input type="number" id="pass" step="1" value="48060"> €</div>
-        <div class="hint">Valeur de référence du PASS 2026 fixée réglementairement.</div>
+        <div class="label">PASS année en cours (<span class="refAnnee">—</span>)</div>
+        <div><input type="number" id="pass" step="1" value=""> €</div>
+        <div class="hint">Valeur de référence du PASS <span class="refAnnee">—</span> fixée réglementairement.</div>
       </div>
       <div class="row">
         <div class="label">Taux de cotisation PRAGA (Rente Éducation)</div>
-        <div><input type="number" id="tauxRE" step="0.01" value="0.31"> %</div>
+        <div><input type="number" id="tauxRE" step="0.01" value=""> %</div>
         <div class="hint">Appliqué sur le PASS de l'année en cours si l'enfant est éligible.</div>
       </div>
     </div>
@@ -471,11 +475,42 @@
 <script>
 const $ = id => document.getElementById(id);
 
+// ── Barèmes lus dans le fichier commun des tarifs PRAGA ──
+// Année retenue : l'année en cours ; si elle n'est pas encore renseignée, la dernière année disponible.
+let REF_ANNEE = null;
+(function chargerReferentiel(){
+  const T = window.PRAGA_TARIFS;
+  const alerte = $('refAlerte');
+  const annee = new Date().getFullYear();
+  if (!T || !T.referentiel || !T.ficheReversion) {
+    alerte.hidden = false;
+    alerte.textContent = "Les barèmes n'ont pas pu être chargés : merci de recharger la page, ou de saisir les barèmes manuellement en section 4.";
+    $('baremeBody').classList.add('open');
+    return;
+  }
+  const dispo = Object.keys(T.ficheReversion).map(Number)
+    .filter(y => y <= annee && T.referentiel[y]).sort((x, y) => y - x);
+  if (!dispo.length) return;
+  REF_ANNEE = dispo[0];
+  const r = T.referentiel[REF_ANNEE], f = T.ficheReversion[REF_ANNEE];
+  $('tauxReversion').value = f.tauxReversion;
+  $('valeurPoint').value   = r.valeurPointRCO;
+  $('tauxRCS').value       = Number(f.tauxRCS).toFixed(2);
+  $('pass').value          = r.pass;
+  $('tauxRE').value        = f.tauxRE;
+  document.querySelectorAll('.refAnnee').forEach(el => el.textContent = REF_ANNEE);
+  $('baremeToggle').textContent = `▸ 4 — Barèmes réglementaires applicables (référentiel ${REF_ANNEE}) — cliquer pour modifier`;
+  if (REF_ANNEE !== annee) {
+    alerte.hidden = false;
+    alerte.textContent = `Le référentiel ${annee} n'est pas encore renseigné : les valeurs ${REF_ANNEE} sont utilisées. Vérifiez le PASS et la valeur du point en section 4.`;
+  }
+})();
+
 document.getElementById('baremeToggle').addEventListener('click', () => {
   const body = $('baremeBody');
   const open = body.classList.toggle('open');
   $('baremeToggle').textContent =
-    (open ? '▾' : '▸') + ' 4 — Barèmes réglementaires applicables (référentiel 2026) — cliquer pour modifier';
+    (open ? '▾' : '▸') + ` 4 — Barèmes réglementaires applicables (référentiel ${REF_ANNEE || '—'}) — cliquer pour modifier`;
 });
 
 function parseDate(str){
