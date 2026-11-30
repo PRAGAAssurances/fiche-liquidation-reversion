@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!-- Police Raleway hébergée par PRAGA (dépôt notices-et-simulateurs/fonts) : aucun appel aux serveurs de Google -->
+<link rel="preload" href="https://pragaassurances.github.io/notices-et-simulateurs/fonts/raleway-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:'Raleway';font-style:normal;font-weight:100 900;font-display:swap;src:url("https://pragaassurances.github.io/notices-et-simulateurs/fonts/raleway-latin-wght-normal.woff2") format("woff2");}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Fiche de liquidation — Réversion</title>
@@ -24,7 +24,7 @@
   html,body{margin:0;padding:0;}
   body{
     background:var(--parchment); color:var(--ink);
-    font-family:'Raleway',sans-serif; font-size:14px;
+    font-family:'Raleway',sans-serif; font-variant-numeric:lining-nums; font-size:14px;
     line-height:1.5; padding:0 0 60px 0;
   }
   .masthead{
@@ -427,7 +427,7 @@
         <div class="label">Cotisation PRAGA (RCS conjoint) — proratisée 1ère année civile</div>
         <div class="computed amount" id="precompteRCSProrata">—</div>
         <div>
-          <div class="hint">Cotisation annuelle proratiséee du début de la RCS au 31/12 (ou fin de RCS si antérieure), au nombre de jours réel de l'année.</div>
+          <div class="hint">Cotisation annuelle proratisée du début de la RCS au 31/12 (ou fin de RCS si antérieure), au nombre de jours réel de l'année.</div>
           <div class="hint-neo">NEO : case « montant annuel HT »</div>
         </div>
       </div>
