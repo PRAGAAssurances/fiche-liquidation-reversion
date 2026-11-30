@@ -489,7 +489,7 @@ let REF_ANNEE = null;
     return;
   }
   const dispo = Object.keys(T.ficheReversion).map(Number)
-    .filter(y => y <= annee && T.referentiel[y]).sort((x, y) => y - x);
+    .filter(y => y <= annee && T.referentiel[y] && typeof T.referentiel[y].pass === 'number' && typeof T.referentiel[y].valeurPointRCO === 'number').sort((x, y) => y - x);
   if (!dispo.length) return;
   REF_ANNEE = dispo[0];
   const r = T.referentiel[REF_ANNEE], f = T.ficheReversion[REF_ANNEE];
