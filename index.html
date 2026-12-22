@@ -223,7 +223,7 @@
   <div class="wrap" style="padding:0;">
     <div class="eyebrow">Usage interne · Service Gestion</div>
     <h1>Fiche de liquidation · Réversion</h1>
-    <div class="sub">Référentiel <span class="refAnnee">—</span> · PASS <span class="refAnnee">—</span> · Saisissez le dossier ci-dessous, les statuts, périodes et cotisations se calculent automatiquement.</div>
+    <div class="sub">Référentiel <span class="refAnnee">—</span> · PASS <span class="passAnnee">—</span> · Saisissez le dossier ci-dessous, les statuts, périodes et cotisations se calculent automatiquement.</div>
   </div>
 </div>
 
@@ -387,14 +387,14 @@
         <div class="hint">Prélevé sur la RCO brute.</div>
       </div>
       <div class="row">
-        <div class="label">PASS année en cours (<span class="refAnnee">—</span>)</div>
+        <div class="label">PASS retenu pour la rente éducation (<span class="passAnnee">—</span>)</div>
         <div><input type="number" id="pass" step="1" value=""> €</div>
-        <div class="hint">Valeur de référence du PASS <span class="refAnnee">—</span> fixée réglementairement.</div>
+        <div class="hint">Valeur de référence du PASS <span class="passAnnee">—</span> fixée réglementairement.</div>
       </div>
       <div class="row">
         <div class="label">Taux de cotisation PRAGA (Rente Éducation)</div>
         <div><input type="number" id="tauxRE" step="0.01" value=""> %</div>
-        <div class="hint">Appliqué sur le PASS de l'année en cours si l'enfant est éligible.</div>
+        <div class="hint">Appliqué sur le PASS <span class="passLib">de l'année en cours</span> si l'enfant est éligible.</div>
       </div>
     </div>
   </div>
@@ -477,7 +477,7 @@ const $ = id => document.getElementById(id);
 
 // ── Barèmes lus dans le fichier commun des tarifs PRAGA ──
 // Année retenue : l'année en cours ; si elle n'est pas encore renseignée, la dernière année disponible.
-let REF_ANNEE = null;
+let REF_ANNEE = null, PASS_ANNEE = null;
 (function chargerReferentiel(){
   const T = window.PRAGA_TARIFS;
   const alerte = $('refAlerte');
@@ -488,17 +488,23 @@ let REF_ANNEE = null;
     $('baremeBody').classList.add('open');
     return;
   }
+  // PASS de la rente éducation : année anneePASS de la fiche (N-1 à compter de 2027), sinon même année
+  const anneePassDe = y => T.ficheReversion[y].anneePASS || y;
   const dispo = Object.keys(T.ficheReversion).map(Number)
-    .filter(y => y <= annee && T.referentiel[y] && typeof T.referentiel[y].pass === 'number' && typeof T.referentiel[y].valeurPointRCO === 'number').sort((x, y) => y - x);
+    .filter(y => y <= annee && T.referentiel[y] && typeof T.referentiel[y].valeurPointRCO === 'number'
+      && T.referentiel[anneePassDe(y)] && typeof T.referentiel[anneePassDe(y)].pass === 'number').sort((x, y) => y - x);
   if (!dispo.length) return;
   REF_ANNEE = dispo[0];
+  PASS_ANNEE = anneePassDe(REF_ANNEE);
   const r = T.referentiel[REF_ANNEE], f = T.ficheReversion[REF_ANNEE];
   $('tauxReversion').value = f.tauxReversion;
   $('valeurPoint').value   = r.valeurPointRCO;
   $('tauxRCS').value       = Number(f.tauxRCS).toFixed(2);
-  $('pass').value          = r.pass;
+  $('pass').value          = T.referentiel[PASS_ANNEE].pass;
   $('tauxRE').value        = f.tauxRE;
   document.querySelectorAll('.refAnnee').forEach(el => el.textContent = REF_ANNEE);
+  document.querySelectorAll('.passAnnee').forEach(el => el.textContent = PASS_ANNEE);
+  document.querySelectorAll('.passLib').forEach(el => el.textContent = PASS_ANNEE === REF_ANNEE ? "de l'année en cours" : `${PASS_ANNEE} (année N-1)`);
   $('baremeToggle').textContent = `▸ 4 · Barèmes réglementaires applicables (référentiel ${REF_ANNEE}) : cliquer pour modifier`;
   if (REF_ANNEE !== annee) {
     alerte.hidden = false;
@@ -731,7 +737,7 @@ function calculate(){
       <div class="row">
         <div class="label">Cotisation PRAGA (Rente Éducation), annuelle</div>
         <div class="computed amount">${fmtEUR(cotisAnnuelle)}</div>
-        <div class="hint">Si éligible = PASS année en cours × taux RE, sinon 0 €.</div>
+        <div class="hint">Si éligible = PASS ${PASS_ANNEE && PASS_ANNEE !== REF_ANNEE ? PASS_ANNEE + ' (année N-1)' : 'année en cours'} × taux RE, sinon 0 €.</div>
       </div>
       <div class="row">
         <div class="label">Cotisation PRAGA (Rente Éducation), proratisée 1ère année civile</div>
